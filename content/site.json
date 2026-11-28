@@ -424,6 +424,26 @@
     {
       "name": "HESS",
       "logo": null
+    },
+    {
+      "name": "WITH JEAN",
+      "logo": "logo_withjean.png"
+    },
+    {
+      "name": "MEANSWHILE",
+      "logo": "logo_meanswhile.png"
+    },
+    {
+      "name": "ESSAIS",
+      "logo": "logo_essais.png"
+    },
+    {
+      "name": "FOR YOUR EYES ONLY",
+      "logo": "logo_fyeo.png"
+    },
+    {
+      "name": "COMMISSION",
+      "logo": "logo_commission.png"
     }
   ],
   "products_featured": [
