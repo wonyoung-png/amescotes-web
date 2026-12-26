@@ -21,7 +21,7 @@ gsap.timeline()
   .to('#loader',{yPercent:-100,duration:.8,ease:'power4.inOut'})
   .add(()=>{if(wide())body.classList.remove('drawer-closed')},'-=.5')
   .from('.hero .bg',{scale:1.15,duration:1.6,ease:'power3.out'},'-=.6')
-  .to('.hero h1 .ln>span',{y:0,duration:1.1,stagger:.12,ease:'power4.out'},'-=1.3')
+  .to('.hero .tt-hero .ln>span',{y:0,duration:1.1,stagger:.12,ease:'power4.out'},'-=1.3')
   .from(['.hero .btn','.hero .sub'],{opacity:0,duration:.6},'-=.6');
 
 // drawer: open on the hero, folds into the right-edge handle after

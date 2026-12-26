@@ -9,12 +9,16 @@
 {% if site.noindex %}<meta name="robots" content="noindex">{% endif %}
 <meta name="description" content="{{ t.meta.description }}">
 <link rel="canonical" href="{{ site.url }}/{{ path }}">
-{% for l, p in langs %}<link rel="alternate" hreflang="{{ l }}" href="{{ site.url }}/{{ p }}">
+{% for l, p in langs %}<link rel="alternate" hreflang="{{ l }}" href="{{ site.url }}/{{ '' if p == './' else p }}">
 {% endfor %}<link rel="alternate" hreflang="x-default" href="{{ site.url }}/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="{{ t.meta.title }}">
 <meta property="og:description" content="{{ t.meta.description }}">
 <meta property="og:image" content="{{ site.url }}/{{ site.hero_image }}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{{ t.meta.title }}">
+<meta name="twitter:description" content="{{ t.meta.description }}">
+<meta name="twitter:image" content="{{ site.url }}/{{ site.hero_image }}">
 <link rel="icon" href="favicon.png">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"AMESCOTES, Inc.","alternateName":"(주)아메스코테스","url":"{{ site.url }}","logo":"{{ site.url }}/amescotes_logo.png","email":"{{ site.email }}","foundingDate":"2017","address":{"@type":"PostalAddress","streetAddress":"보문로13나길 27","addressLocality":"성북구","addressRegion":"서울","addressCountry":"KR"},"sameAs":["https://blog.naver.com/amescotesofficial"]}</script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
@@ -30,8 +34,8 @@
 
 <section class="hero" id="hero">
   <div class="frame"><div class="bg"></div>
-    <h1 class="disp">{% for ln in t.hero.title %}<span class="ln"><span>{{ ln }}</span></span>{% endfor %}</h1>
-    <p class="sub">{{ t.hero.sub|safe }}</p>
+    <p class="disp tt-hero">{% for ln in t.hero.title %}<span class="ln"><span>{{ ln }}</span></span>{% endfor %}</p>
+    <h1 class="sub">{{ t.hero.sub|safe }}</h1>
     <a class="btn mono" data-go="works">{{ t.hero.button }} <i>→</i></a>
   </div>
 </section>

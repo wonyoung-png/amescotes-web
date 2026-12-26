@@ -97,14 +97,33 @@ def build():
 OLD_PATHS = {'home': '', 'aboutus': '#story', 'services': '#works', 'businessrange': '#range', 'portfolio': '#products', 'contacts': '#contact'}
 LLMS = '''# AMESCOTES, Inc. (주)아메스코테스
 
-> Seoul-based OEM/ODM manufacturer of leather handbags, small leather goods and shoes for designer and contemporary brands. In-house development studio in Seoul, offices in Shenzhen and Guangzhou, partner factories in Dongguan, Guangzhou and Yiwu.
+> Seoul-based OEM/ODM manufacturer of handbags, small leather goods and shoes for designer and contemporary brands, since 2017. In-house development studio in Seoul, own factory in Qingdao, China (since 2025), offices in Shenzhen, Guangzhou and Qingdao, and partner factories in Dongguan, Guangzhou and Yiwu. ISO 9001 and ISO 14001 certified.
+
+## Key facts
+- Minimum order quantity (MOQ): from 50 pieces for production in Korea, from 150 pieces for production in China.
+- Sampling: from about two weeks, made by the in-house development team in Seoul (patterns and samples are not outsourced). PPS process fixes size and structure at the paper and toile stages.
+- Production: Korea, own factory in Qingdao, and partner factories in Dongguan, Guangzhou and Yiwu; the location is proposed by quantity, material and target cost.
+- Quality: ISO 9001 and ISO 14001 certified; inspection against the in-house standard ASQ (Amescotes Standard Quality); after-sales service after delivery.
+- Products: bags, wallets, belts, keyrings, shoes and other small leather goods, plus living items such as trays and coasters.
+- Materials: genuine leather, vegan leather, cotton, nylon, polyester and special materials such as PVC.
+- Overseas: Japanese subsidiary (2025) for Japanese brands; distributors in China, Japan and Indonesia.
+
+## 요약 (KO)
+- 서울 개발실 + 칭다오 자체 공장(2025) + 선전·광저우·칭다오 사무소 + 동관·광저우·이우 협력 공장. ISO 9001·14001 인증.
+- 최소 수량: 한국 생산 50개부터, 중국 생산 150개부터. 샘플 약 2주부터.
+
+## 概要 (JA)
+- ソウル開発室、青島の自社工場(2025年)、深圳・広州・青島オフィス、東莞・広州・義烏の協力工場。ISO 9001・14001認証。
+- 最小ロット：韓国生産50個から、中国生産150個から。サンプル約2週間から。
 
 ## Pages
 - [Home (KO)]({url}/)
 - [Home (EN)]({url}/en/)
 - [Home (JA)]({url}/ja/)
+- [FAQ (KO)]({url}/#faq)
+- [FAQ (EN) — MOQ, sampling, materials, production]({url}/en/#faq)
+- [FAQ (JA)]({url}/ja/#faq)
 - [Gallery]({url}/gallery.html)
-- [FAQ — MOQ, sampling, materials, production]({url}/en/#faq)
 
 ## Journal
 {posts}
