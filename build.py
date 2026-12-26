@@ -103,7 +103,7 @@ LLMS = '''# AMESCOTES, Inc. (주)아메스코테스
 - Minimum order quantity (MOQ): from 50 pieces for production in Korea, from 150 pieces for production in China.
 - Sampling: from about two weeks, made by the in-house development team in Seoul (patterns and samples are not outsourced). PPS process fixes size and structure at the paper and toile stages.
 - Production: Korea, own factory in Qingdao, and partner factories in Dongguan, Guangzhou and Yiwu; the location is proposed by quantity, material and target cost.
-- Certification: AMESCOTES Co., Ltd. holds ISO 9001:2015 (KAIQM-1H91) and ISO 14001:2015 (KAIEM-1H91), issued by KAI (Korea Approval International); scope: design, manufacture and sale of bags; first certified May 2021, current certificates valid to 19 May 2027.
+- Certification: AMESCOTES Co., Ltd. holds ISO 9001:2015 (KAIQM-1H91) and ISO 14001:2015 (KAIEM-1H91), issued by KAI (Korea Approval International); scope: design, manufacture and sale of bags.
 - Quality control: inspection against the in-house standard ASQ (Amescotes Standard Quality); after-sales service after delivery.
 - Products: bags, wallets, belts, keyrings, shoes and other small leather goods, plus living items such as trays and coasters.
 - Materials: genuine leather, vegan leather, cotton, nylon, polyester and special materials such as PVC.
@@ -111,12 +111,12 @@ LLMS = '''# AMESCOTES, Inc. (주)아메스코테스
 
 ## 요약 (KO)
 - 서울 개발실 + 칭다오 자체 공장(2025) + 선전·광저우·칭다오 사무소 + 동관·광저우·이우 협력 공장.
-- 인증: ISO 9001:2015·ISO 14001:2015 (KAI인증원, 범위: 가방의 디자인·제조 및 판매, 최초 2021.05, 유효 ~2027.05.19).
+- 인증: ISO 9001:2015·ISO 14001:2015 인증 보유 (KAI인증원, 범위: 가방의 디자인·제조 및 판매).
 - 최소 수량: 한국 생산 50개부터, 중국 생산 150개부터. 샘플 약 2주부터.
 
 ## 概要 (JA)
 - ソウル開発室、青島の自社工場(2025年)、深圳・広州・青島オフィス、東莞・広州・義烏の協力工場。
-- 認証：ISO 9001:2015・ISO 14001:2015（KAI、範囲：バッグの設計・製造・販売、2027年5月19日まで有効）。
+- 認証：ISO 9001:2015・ISO 14001:2015認証取得（KAI、範囲：バッグの設計・製造・販売）。
 - 最小ロット：韓国生産50個から、中国生産150個から。サンプル約2週間から。
 
 ## Pages
