@@ -41,7 +41,7 @@ body.drawer-closed .hero{padding-right:var(--gap)}
 .btn i{font-style:normal;background:var(--ink);color:#fff;width:28px;height:28px;border-radius:6px;display:flex;align-items:center;justify-content:center;transition:background .2s}
 .btn:hover i{background:var(--accent)}
 .hero .btn{position:absolute;left:50%;bottom:6vh;transform:translateX(-50%)}
-.hero .sub{position:absolute;left:26px;bottom:6vh;color:#e6e6e0;font-size:14px;line-height:1.6;margin:0;font-weight:400;max-width:calc(50% - 130px)}
+.hero .sub{position:absolute;left:26px;bottom:6vh;color:#e6e6e0;font-size:14px;line-height:1.6;margin:0;font-weight:400;max-width:calc(50% - 130px)}.hero .sub{word-break:keep-all}.hero .sub .nw{white-space:nowrap}
 
 /* 2 story: sentences light up one by one, cards pop around */
 #story{height:640vh;position:relative;background:#0b1512}
