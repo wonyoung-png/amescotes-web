@@ -4,25 +4,22 @@ gsap.ticker.add(t=>lenis.raf(t*1000)); gsap.ticker.lagSmoothing(0);
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const wide=()=>innerWidth>820, body=document.body, clamp=gsap.utils.clamp(0,1);
 
-// shapes chapters are built from data so the tab bar and chapters stay in sync
-const SHAPES=C.services.map((t,i)=>({...C.site.chapters[i],...t}));
-$('#works').innerHTML=SHAPES.map((x,i)=>`<div class="ch${x.dark?' dark':''}" id="ch${i}"><div class="sticky" style="background:${x.bg}">
-  <h2 class="disp">${x.name}</h2><p class="say">${x.say}</p>
-  <div class="prod"><img src="${x.image}" alt="${x.name}">${x.hotspots.map(h=>`<span class="hot" style="left:${h[0]}%;top:${h[1]}%">+</span>`).join('')}</div>
-  <div class="feat">${x.features.map(f=>`<div><b>${f[0]}</b><p>${f[1]}</p></div>`).join('')}</div>
-  <div class="stats mono">${x.stats.map(s=>`<div><span>${s[0]}</span><span>${s[1]}</span></div>`).join('')}</div></div></div>`).join('');
-const bar=document.createElement('div');bar.id='shapebar';bar.className='mono';
-bar.innerHTML=SHAPES.map((x,i)=>`<button data-i="${i}"><img src="${x.image}" alt="">${x.tab}</button>`).join('');body.appendChild(bar);
+// shapes chapters & tab bar are pre-rendered in static HTML for SEO/crawlers
+const bar=$('#shapebar'), chapters=$$('#works > .ch');
 bar.querySelectorAll('button').forEach(b=>b.onclick=()=>lenis.scrollTo('#ch'+b.dataset.i,{duration:1.2}));
 
 // loader -> hero
-gsap.timeline()
-  .to('#loader img',{opacity:0,duration:.4,delay:.9})
-  .to('#loader',{yPercent:-100,duration:.8,ease:'power4.inOut'})
-  .add(()=>{if(wide())body.classList.remove('drawer-closed')},'-=.5')
-  .from('.hero .bg',{scale:1.15,duration:1.6,ease:'power3.out'},'-=.6')
-  .to('.hero .tt-hero .ln>span',{y:0,duration:1.1,stagger:.12,ease:'power4.out'},'-=1.3')
-  .from(['.hero .btn','.hero .sub'],{opacity:0,duration:.6},'-=.6');
+if(matchMedia('(prefers-reduced-motion:reduce)').matches){
+  gsap.set('#loader',{display:'none'});gsap.set('.hero .tt-hero .ln>span',{y:0});if(wide())body.classList.remove('drawer-closed');
+}else{
+  gsap.timeline()
+    .to('#loader img',{opacity:0,duration:.22,delay:.12})
+    .to('#loader',{yPercent:-100,duration:.42,ease:'power4.inOut',onComplete:()=>gsap.set('#loader',{display:'none'})})
+    .add(()=>{if(wide())body.classList.remove('drawer-closed')},'-=.28')
+    .from('.hero .bg',{scale:1.12,duration:1.1,ease:'power3.out'},'-=.35')
+    .to('.hero .tt-hero .ln>span',{y:0,duration:.85,stagger:.1,ease:'power4.out'},'-=.95')
+    .from(['.hero .btn','.hero .sub'],{opacity:0,duration:.45},'-=.45');
+}
 
 // drawer: open on the hero, folds into the right-edge handle after
 ScrollTrigger.create({trigger:'.hero',start:'top top',end:'bottom 70%',onLeave:()=>body.classList.add('drawer-closed'),onEnterBack:()=>{if(wide())body.classList.remove('drawer-closed')}});
@@ -55,7 +52,7 @@ ScrollTrigger.create({trigger:'#unfold',start:'top top',end:'bottom bottom',onUp
 }});
 
 // shapes: product rises and grows with scroll, details draw in after
-SHAPES.forEach((x,i)=>{const ch=$('#ch'+i);
+chapters.forEach((ch,i)=>{
   ScrollTrigger.create({trigger:ch,start:'top top',end:'bottom bottom',onUpdate(st){
     const p=st.progress,a=clamp(p/.45),b=clamp((p-.45)/.2);
     gsap.set(ch.querySelector('.prod'),{yPercent:-50+40*(1-a),scale:.55+.55*a,rotation:-8*(1-a)});
@@ -67,35 +64,44 @@ SHAPES.forEach((x,i)=>{const ch=$('#ch'+i);
 ScrollTrigger.create({trigger:'#works',start:'top 60%',end:'bottom 40%',toggleClass:{targets:'#shapebar',className:'on'}});
 
 // globe: drag to rotate, tap a point to fly there
-const PLACES=C.site.places.map((p,i)=>({...p,...C.global.places[i]}));
-(async()=>{
-  const el=$('#globe'),svg=d3.select(el);
-  const world=await fetch('https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/land-110m.json').then(r=>r.json());
-  const land=topojson.feature(world,world.objects.land);
-  const proj=d3.geoOrthographic().rotate([-122,-22]).clipAngle(90),path=d3.geoPath(proj);
-  const sphere=svg.append('path').datum({type:'Sphere'}).attr('fill','rgba(255,255,255,.06)').attr('stroke','rgba(255,255,255,.18)');
-  const grat=svg.append('path').datum(d3.geoGraticule10()).attr('fill','none').attr('stroke','rgba(255,255,255,.08)');
-  const lnd=svg.append('path').datum(land).attr('fill','#5EA38F').attr('stroke','#8DBDAF').attr('stroke-width',.5);
-  const arcs=svg.append('g'),pts=svg.append('g');
-  let filter='all',active=0;
-  const size=()=>{const w=el.clientWidth,h=el.clientHeight;proj.scale(Math.min(w,h)*.46).translate([w*.55,h*.62])};
-  function draw(){
-    sphere.attr('d',path);grat.attr('d',path);lnd.attr('d',path);
-    // one marker per city name (Qingdao/Guangzhou are both make and office)
-    const vis=PLACES.filter(p=>filter==='all'||p.f===filter).filter((p,i,a)=>a.findIndex(q=>q.n===p.n)===i),center=proj.invert(proj.translate());
-    arcs.selectAll('path').data(vis.filter(p=>p!==PLACES[0])).join('path')
-      .attr('d',p=>path({type:'LineString',coordinates:[PLACES[0].c,p.c]})).attr('fill','none').attr('stroke','#fff').attr('stroke-opacity',.45).attr('stroke-dasharray','3 4');
-    pts.selectAll('g').data(vis,d=>d.n).join(e=>{const q=e.append('g').style('cursor','pointer').on('click',(ev,d)=>pick(PLACES.indexOf(d)));q.append('circle').attr('class','halo');q.append('circle').attr('class','dot');q.append('text');return q})
-      .each(function(d){const [x,y]=proj(d.c),a=PLACES.indexOf(d)===active,s=d3.select(this);
-        s.attr('transform',`translate(${x},${y})`).style('display',d3.geoDistance(d.c,center)<Math.PI/2?null:'none');
-        s.select('.halo').attr('r',a?18:12).attr('fill','none').attr('stroke',a?'#fff':'#FBEBD8').attr('stroke-dasharray','2 3');
-        s.select('.dot').attr('r',5).attr('fill',a?'#fff':'#163A30').attr('stroke','#fff').attr('stroke-width',1.5);
-        s.select('text').text(d.n).attr('x',d.o[0]).attr('y',d.o[1]).attr('fill','#fff').attr('font-family','Pretendard Variable').attr('font-size',12).attr('font-size',13)})}
-  function pick(i){active=i;const d=PLACES[i];$('#mc-k').textContent=d.k;$('#mc-h').textContent=d.n;$('#mc-p').textContent=d.p;
-    const ip=d3.interpolate(proj.rotate(),[-d.c[0]+6,-d.c[1]+10]);d3.transition().duration(900).tween('r',()=>t=>{proj.rotate(ip(t));draw()})}
-  svg.call(d3.drag().on('drag',e=>{const r=proj.rotate(),k=70/proj.scale();proj.rotate([r[0]+e.dx*k,Math.max(-60,Math.min(60,r[1]-e.dy*k))]);draw()}));
-  $$('#map-tabs button').forEach(b=>b.onclick=()=>{$$('#map-tabs button').forEach(x=>x.classList.remove('on'));b.classList.add('on');filter=b.dataset.f;pick(PLACES.findIndex(p=>filter==='all'||p.f===filter))});
-  addEventListener('resize',()=>{size();draw()});size();draw();pick(0);
+const PLACES=C.places;
+(()=>{
+  let inited=false;
+  const startGlobe=async()=>{
+    if(inited)return;inited=true;
+    const el=$('#globe'),svg=d3.select(el);
+    const world=await fetch('https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/land-110m.json').then(r=>r.json());
+    const land=topojson.feature(world,world.objects.land);
+    const proj=d3.geoOrthographic().rotate([-122,-22]).clipAngle(90),path=d3.geoPath(proj);
+    const sphere=svg.append('path').datum({type:'Sphere'}).attr('fill','rgba(255,255,255,.06)').attr('stroke','rgba(255,255,255,.18)');
+    const grat=svg.append('path').datum(d3.geoGraticule10()).attr('fill','none').attr('stroke','rgba(255,255,255,.08)');
+    const lnd=svg.append('path').datum(land).attr('fill','#5EA38F').attr('stroke','#8DBDAF').attr('stroke-width',.5);
+    const arcs=svg.append('g'),pts=svg.append('g');
+    let filter='all',active=0;
+    const size=()=>{const w=el.clientWidth,h=el.clientHeight;proj.scale(Math.min(w,h)*.46).translate([w*.55,h*.62])};
+    function draw(){
+      sphere.attr('d',path);grat.attr('d',path);lnd.attr('d',path);
+      // one marker per city name (Qingdao/Guangzhou are both make and office)
+      const vis=PLACES.filter(p=>filter==='all'||p.f===filter).filter((p,i,a)=>a.findIndex(q=>q.n===p.n)===i),center=proj.invert(proj.translate());
+      arcs.selectAll('path').data(vis.filter(p=>p!==PLACES[0])).join('path')
+        .attr('d',p=>path({type:'LineString',coordinates:[PLACES[0].c,p.c]})).attr('fill','none').attr('stroke','#fff').attr('stroke-opacity',.45).attr('stroke-dasharray','3 4');
+      pts.selectAll('g').data(vis,d=>d.n).join(e=>{const q=e.append('g').style('cursor','pointer').on('click',(ev,d)=>pick(PLACES.indexOf(d)));q.append('circle').attr('class','halo');q.append('circle').attr('class','dot');q.append('text');return q})
+        .each(function(d){const [x,y]=proj(d.c),a=PLACES.indexOf(d)===active,s=d3.select(this);
+          s.attr('transform',`translate(${x},${y})`).style('display',d3.geoDistance(d.c,center)<Math.PI/2?null:'none');
+          s.select('.halo').attr('r',a?18:12).attr('fill','none').attr('stroke',a?'#fff':'#FBEBD8').attr('stroke-dasharray','2 3');
+          s.select('.dot').attr('r',5).attr('fill',a?'#fff':'#163A30').attr('stroke','#fff').attr('stroke-width',1.5);
+          s.select('text').text(d.n).attr('x',d.o[0]).attr('y',d.o[1]).attr('fill','#fff').attr('font-family','Pretendard Variable').attr('font-size',13)})}
+    function pick(i){active=i;const d=PLACES[i];$('#mc-k').textContent=d.k;$('#mc-h').textContent=d.n;$('#mc-p').textContent=d.p;
+      const ip=d3.interpolate(proj.rotate(),[-d.c[0]+6,-d.c[1]+10]);d3.transition().duration(900).tween('r',()=>t=>{proj.rotate(ip(t));draw()})}
+    svg.call(d3.drag().on('drag',e=>{const r=proj.rotate(),k=70/proj.scale();proj.rotate([r[0]+e.dx*k,Math.max(-60,Math.min(60,r[1]-e.dy*k))]);draw()}));
+    $$('#map-tabs button').forEach(b=>b.onclick=()=>{$$('#map-tabs button').forEach(x=>x.classList.remove('on'));b.classList.add('on');filter=b.dataset.f;pick(PLACES.findIndex(p=>filter==='all'||p.f===filter))});
+    addEventListener('resize',()=>{size();draw()});size();draw();pick(0);
+  };
+  const mapSec=$('#map');
+  if('IntersectionObserver' in window&&mapSec){
+    const mio=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){mio.disconnect();startGlobe()}},{rootMargin:'600px'});
+    mio.observe(mapSec);
+  }else startGlobe();
 })();
 
 // reveals + marquee speed
@@ -104,19 +110,22 @@ gsap.utils.toArray('.clients h2,.range h2,.journal h2,.rg2 .rr,.journal a,form')
 // footer odometer: CSS px -> metres (96px = 1 inch), stitches at 9 per inch
 let travelled=0,last=scrollY;
 lenis.on('scroll',()=>{travelled+=Math.abs(scrollY-last);last=scrollY;const inch=travelled/96;
-  $('#odo-m').textContent=(inch*.0254).toFixed(1)+' m';$('#odo-s').textContent=Math.round(inch*9).toLocaleString('en-US')+' '+C.footer.unit});
+  $('#odo-m').textContent=(inch*.0254).toFixed(1)+' m';$('#odo-s').textContent=Math.round(inch*9).toLocaleString('en-US')+' '+C.footer_unit});
 gsap.from('footer .bag',{yPercent:30,rotation:12,ease:'none',scrollTrigger:{trigger:'footer',start:'top bottom',end:'top top',scrub:true}});
 
 // remember a language picked from the menu so the home page stops auto-switching
 document.addEventListener('click',e=>{const a=e.target.closest('a[hreflang]');if(a)try{localStorage.setItem('lang',a.hreflang)}catch(_){}});
 
-// form segmented control
-$$('.seg span').forEach(s=>s.onclick=()=>{s.parentNode.querySelectorAll('span').forEach(x=>x.classList.remove('on'));s.classList.add('on')});
+// form segmented control (mouse + keyboard)
+function pickSeg(s){s.parentNode.querySelectorAll('span').forEach(x=>{x.classList.remove('on');x.setAttribute('aria-checked','false')});s.classList.add('on');s.setAttribute('aria-checked','true')}
+$$('.seg span').forEach(s=>{s.onclick=()=>pickSeg(s);s.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pickSeg(s)}}});
 
 // contact form -> email (endpoint in content/site.json)
 const form=$('#contact form');
-form.addEventListener('submit',async e=>{e.preventDefault();const btn=form.querySelector('button'),fd=new FormData(form),att=fd.get('attachment');
-  if(att&&att.size>5e6){alert(form.querySelector('[name=attachment]').parentNode.firstChild.textContent);return}if(att&&!att.size)fd.delete('attachment');
+const submitBtn=form.querySelector('button[type=submit]'),submitDefault=submitBtn.textContent;
+addEventListener('pageshow',()=>{form.querySelectorAll('[data-tmp]').forEach(el=>el.remove());for(const el of form.elements)el.disabled=false;if(!new URLSearchParams(location.search).has('sent'))submitBtn.textContent=submitDefault});
+form.addEventListener('submit',async e=>{e.preventDefault();const btn=submitBtn,fd=new FormData(form),att=fd.get('attachment');
+  if(att&&att.size>5e6){alert(C.contact.attach_limit);return}if(att&&!att.size)fd.delete('attachment');
   // email shows fields under the page's own labels, so a Korean page sends Korean names and en/ja pages their own
   const lab=el=>el.closest('label').firstChild.textContent.trim(),out=new FormData();
   for(const[k,v]of fd)out.append(k==='attachment'||k[0]==='_'?k:lab(form.elements[k]),v);
@@ -127,11 +136,11 @@ form.addEventListener('submit',async e=>{e.preventDefault();const btn=form.query
   // FormSubmit's ajax endpoint drops files, so a form with an image goes as a normal post and comes back with ?sent=1
   if(att&&att.size){out.set('_next',location.origin+location.pathname+'?sent=1#contact');
     for(const el of form.elements)if(el.name&&el.name!=='attachment')el.disabled=true;
-    for(const[k,v]of out)if(typeof v==='string')form.insertAdjacentHTML('beforeend','<input type="hidden">'),Object.assign(form.lastChild,{name:k,value:v});
-    Object.assign(form,{action:C.site.form_endpoint.replace('/ajax/','/'),method:'post',enctype:'multipart/form-data'});return form.submit()}
-  try{const r=await fetch(C.site.form_endpoint,{method:'POST',headers:{Accept:'application/json'},body:out});const j=await r.json().catch(()=>({}));if(!r.ok||String(j.success)!=='true')throw 0;window.gtag?.('event','generate_lead',{form_type:fd.get('type')||''});btn.textContent=C.contact.sent;form.reset()}
+    for(const[k,v]of out)if(typeof v==='string')form.insertAdjacentHTML('beforeend','<input type="hidden" data-tmp="1">'),Object.assign(form.lastChild,{name:k,value:v});
+    Object.assign(form,{action:C.form_endpoint.replace('/ajax/','/'),method:'post',enctype:'multipart/form-data'});return form.submit()}
+  try{const r=await fetch(C.form_endpoint,{method:'POST',headers:{Accept:'application/json'},body:out});const j=await r.json().catch(()=>({}));if(!r.ok||String(j.success)!=='true')throw 0;window.gtag?.('event','generate_lead',{form_type:fd.get('type')||''});btn.textContent=C.contact.sent;form.reset()}
   catch(_){btn.disabled=false;btn.textContent=C.contact.error}});
-if(new URLSearchParams(location.search).has('sent')){const btn=form.querySelector('button');btn.disabled=true;btn.textContent=C.contact.sent;window.gtag?.('event','generate_lead',{form_type:'attachment'});history.replaceState(null,'',location.pathname+'#contact')}
+if(new URLSearchParams(location.search).has('sent')){const btn=submitBtn;btn.disabled=true;btn.textContent=C.contact.sent;window.gtag?.('event','generate_lead',{form_type:'attachment'});history.replaceState(null,'',location.pathname+'#contact')}
 
 // gallery: films play only on screen, filter, lightbox (arrows / keys / swipe)
 const gItems=$$('#gg .it');

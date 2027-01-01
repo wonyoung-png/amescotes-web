@@ -6,10 +6,21 @@
 <base href="{{ base }}">
 <title>{{ head.title }} — AMESCOTES Journal</title>
 {% if site.noindex %}<meta name="robots" content="noindex">{% endif %}
-<meta name="description" content="{{ (post.blocks|selectattr('t','equalto','p')|first).v|join(' ')|truncate(150) }}">
+{% set art_desc = (post.blocks|selectattr('t','equalto','p')|first).v|join(' ')|truncate(150) %}
+{% set dparts = meta.date.split('.') %}
+{% set iso_date = dparts[0] ~ '-' ~ dparts[1] ~ '-' ~ (dparts[2] if dparts|length > 2 else '01') %}
+<meta name="description" content="{{ art_desc }}">
 <link rel="canonical" href="{{ site.url }}/journal/{{ meta.slug }}.html">
+<meta property="og:type" content="article">
+<meta property="og:url" content="{{ site.url }}/journal/{{ meta.slug }}.html">
 <meta property="og:title" content="{{ head.title }}">
+<meta property="og:description" content="{{ art_desc }}">
 <meta property="og:image" content="{{ site.url }}/{{ meta.image }}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{{ head.title }}">
+<meta name="twitter:description" content="{{ art_desc }}">
+<meta name="twitter:image" content="{{ site.url }}/{{ meta.image }}">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":{{ head.title|tojson }},"description":{{ art_desc|tojson }},"image":"{{ site.url }}/{{ meta.image }}","datePublished":"{{ iso_date }}","mainEntityOfPage":"{{ site.url }}/journal/{{ meta.slug }}.html","author":{"@type":"Organization","@id":"{{ site.url }}/#organization","name":"AMESCOTES, Inc."},"publisher":{"@type":"Organization","@id":"{{ site.url }}/#organization","name":"AMESCOTES, Inc.","logo":{"@type":"ImageObject","url":"{{ site.url }}/amescotes_logo.png"}}}</script>
 <link rel="icon" href="favicon.png">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="style.css?v={{ ver }}">

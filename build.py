@@ -48,9 +48,17 @@ def build():
     for lang in LANGS:
         t = load(lang)
         sub = '' if lang == 'ko' else f'{lang}/'
+        chapters = [{**site['chapters'][i], **t['services'][i]} for i in range(len(t['services']))]
+        places = [{**site['places'][i], **t['global']['places'][i]} for i in range(len(site['places']))]
+        client_data = {
+            'places': places,
+            'footer_unit': t['footer']['unit'],
+            'form_endpoint': site['form_endpoint'],
+            'contact': {k: t['contact'][k] for k in ('sending', 'sent', 'error', 'attach_limit')},
+        }
         ctx = dict(lang=lang, t=t, site=site, ver=ver, langs=links, base='../' if sub else '',
                    path=sub, home_path=sub or './', privacy_path=f'{sub}privacy.html', gallery_path=f'{sub}gallery.html',
-                   data={**t, 'site': site})
+                   chapters=chapters, data=client_data)
         out = DIST / sub
         out.mkdir(parents=True, exist_ok=True)
         gctx = dict(gallery=gallery, gallery_js=[{'id': g['id'], 'type': g['type']} for g in gallery],
@@ -58,7 +66,11 @@ def build():
         page = env.get_template('page.html.j2').render(**ctx, **gctx)
         (out / 'index.html').write_text(page, encoding='utf-8')
         (out / 'privacy.html').write_text(env.get_template('privacy.html.j2').render(**ctx), encoding='utf-8')
-        (out / 'gallery.html').write_text('<!doctype html><meta http-equiv="refresh" content="0;url=./#gallery">', encoding='utf-8')  # old links land on the section
+        g_canon = f'{site["url"]}/{sub}#gallery'
+        (out / 'gallery.html').write_text(
+            f'<!doctype html><meta charset="utf-8"><title>AMESCOTES</title><link rel="canonical" href="{g_canon}"><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0; url=./#gallery"><script>location.replace("./#gallery")</script><a href="./#gallery">AMESCOTES</a>',
+            encoding='utf-8',
+        )  # old links land on the section
         if lang != 'ko':  # every visible string must be translated
             visible = re.sub(r'<script type="application/ld\+json">.*?</script>', '', page, flags=re.S)
             left = sorted(set(HANGUL.findall(visible)))
@@ -85,7 +97,7 @@ def build():
         d = DIST / old; d.mkdir(exist_ok=True)
         to = f'{site["url"]}/{new}'
         (d / 'index.html').write_text(f'<!doctype html><meta charset="utf-8"><title>AMESCOTES</title><link rel="canonical" href="{to}"><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0; url=../{new}"><script>location.replace("../{new}")</script><a href="../{new}">AMESCOTES</a>', encoding='utf-8')
-    pages = ['', 'en/', 'ja/', 'gallery.html', 'en/gallery.html', 'ja/gallery.html'] + [f'journal/{j["slug"]}.html' for j in site['journal']]
+    pages = ['', 'en/', 'ja/'] + [f'journal/{j["slug"]}.html' for j in site['journal']]
     urls = ''.join(f'<url><loc>{site["url"]}/{p}</loc></url>' for p in pages)
     (DIST / 'llms.txt').write_text(LLMS.format(url=site['url'], email=site['email'], posts='\n'.join(f'- [{h["title"]}]({site["url"]}/journal/{j["slug"]}.html)' for j, h in zip(site['journal'], load('ko')['journal']['posts']))), encoding='utf-8')
     (DIST / 'sitemap.xml').write_text(f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>', encoding='utf-8')
@@ -126,7 +138,7 @@ LLMS = '''# AMESCOTES, Inc. (주)아메스코테스
 - [FAQ (KO)]({url}/#faq)
 - [FAQ (EN) — MOQ, sampling, materials, production]({url}/en/#faq)
 - [FAQ (JA)]({url}/ja/#faq)
-- [Gallery]({url}/gallery.html)
+- [Gallery]({url}/#gallery)
 
 ## Journal
 {posts}

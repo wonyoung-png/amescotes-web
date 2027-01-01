@@ -84,7 +84,7 @@
   ],
   "chapters": [
     {
-      "image": "cut/oem.png",
+      "image": "cut/oem.webp",
       "bg": "var(--dawn)",
       "dark": false,
       "hotspots": [
@@ -99,7 +99,7 @@
       ]
     },
     {
-      "image": "cut/odm.png",
+      "image": "cut/odm.webp",
       "bg": "linear-gradient(180deg,#FBEBD8,#EEF4EF)",
       "dark": false,
       "hotspots": [
@@ -114,7 +114,7 @@
       ]
     },
     {
-      "image": "cut/process.png",
+      "image": "cut/process.webp",
       "bg": "linear-gradient(180deg,#3E7A68,#1F4A3D)",
       "dark": true,
       "hotspots": [
@@ -339,7 +339,7 @@
       "slug": "bag-making-process"
     }
   ],
-  "footer_image": "cut/footer.png",
+  "footer_image": "cut/footer.webp",
   "clients": [
     {
       "name": "BROWNYARD",
