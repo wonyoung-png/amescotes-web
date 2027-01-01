@@ -54,7 +54,8 @@ def build():
             'places': places,
             'footer_unit': t['footer']['unit'],
             'form_endpoint': site['form_endpoint'],
-            'contact': {k: t['contact'][k] for k in ('sending', 'sent', 'error', 'attach_limit')},
+            'contact_api': site.get('contact_api', ''),
+            'contact': {k: t['contact'][k] for k in ('sending', 'sent', 'error', 'attach_limit', 'rate_limited')},
         }
         ctx = dict(lang=lang, t=t, site=site, ver=ver, langs=links, base='../' if sub else '',
                    path=sub, home_path=sub or './', privacy_path=f'{sub}privacy.html', gallery_path=f'{sub}gallery.html',

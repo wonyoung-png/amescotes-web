@@ -52,7 +52,7 @@
 <section id="unfold">
   <div class="sticky">
     <h2 class="t0 disp">{{ t.business.intro }}</h2>
-    <div class="win">{% for im in site.business_images %}<img class="{{ 'on' if loop.first else '' }}" src="{{ im }}" alt="" loading="lazy">{% endfor %}</div>
+    <div class="win">{% for im in site.business_images %}<img class="{{ 'on' if loop.first else '' }}" src="{{ im }}" alt="{{ t.business.slides[loop.index0]|striptags }}" loading="lazy">{% endfor %}</div>
     <h2 class="tt disp">{% for s in t.business.slides %}<span class="{{ 'on' if loop.first else '' }}">{{ s|safe }}</span>{% endfor %}</h2>
     <div class="cols">{% for v in t.business['values'] %}<div><span class="mono">{{ v.tag }}</span><b>{{ v.title }}</b><p>{{ v.text }}</p></div>{% endfor %}</div>
   </div>
@@ -65,7 +65,7 @@
 
 <section class="vision" id="vision">
   <h2 class="disp">{{ t.vision.title|safe }}</h2>
-  <div class="vg"><img src="img/deck/vision.jpg?v={{ ver }}" alt="" loading="lazy">
+  <div class="vg"><img src="img/deck/vision.jpg?v={{ ver }}" alt="{{ t.vision.title|striptags }}" loading="lazy">
     <div class="vt">
       <div><span class="mono">Vision</span><p class="big">{{ t.vision.vision }}</p></div>
       <div><span class="mono">Mission</span><p>{{ t.vision.mission }}</p></div>
@@ -92,7 +92,7 @@
   {% for k, pre in [('b', 'cb'), ('s', 'cs')] %}
   <div class="mb{{ '' if k == 'b' else ' off' }}" data-k="{{ k }}">
     <div class="mstick">{% for s in m[k] %}<img src="img/process/{{ pre }}_{{ loop.index }}.jpg?v={{ ver }}" class="{{ 'on' if loop.first }}" alt="{{ s[1] }}" loading="lazy">{% endfor %}<span class="mcap mono">01 · {{ m[k][0][0] }}</span></div>
-    <ol>{% for s in m[k] %}<li class="{{ 'on' if loop.first }}" data-i="{{ loop.index0 }}" data-en="{{ s[0] }}"><span class="n">{{ '%02d'|format(loop.index) }}</span><span class="mono">{{ s[0] }}</span><h3>{{ s[1] }}</h3><p>{{ s[2] }}</p><img class="mimg" src="img/process/{{ pre }}_{{ loop.index }}.jpg?v={{ ver }}" alt="" loading="lazy"></li>{% endfor %}</ol>
+    <ol>{% for s in m[k] %}<li class="{{ 'on' if loop.first }}" data-i="{{ loop.index0 }}" data-en="{{ s[0] }}"><span class="n">{{ '%02d'|format(loop.index) }}</span><span class="mono">{{ s[0] }}</span><h3>{{ s[1] }}</h3><p>{{ s[2] }}</p><img class="mimg" src="img/process/{{ pre }}_{{ loop.index }}.jpg?v={{ ver }}" alt="{{ s[1] }}" loading="lazy"></li>{% endfor %}</ol>
   </div>
   {% endfor %}
 </section>
@@ -114,7 +114,7 @@
 
 <section class="net" id="network">
   <div class="nt"><div><span class="mono">Domestic</span><p>{{ t.net.domestic }}</p></div><div><span class="mono">Global</span><p>{{ t.net.global }}</p></div></div>
-  <div class="ns">{% for i in range(1, 8) %}<img src="img/deck/net{{ '%02d'|format(i) }}.jpg?v={{ ver }}" alt="" loading="lazy">{% endfor %}</div>
+  <div class="ns">{% for i in range(1, 8) %}<img src="img/deck/net{{ '%02d'|format(i) }}.jpg?v={{ ver }}" alt="AMESCOTES Factory {{ i }}" role="button" tabindex="0" loading="lazy">{% endfor %}</div>
 </section>
 
 <section class="clients" id="clients">
@@ -124,7 +124,7 @@
 
 <section class="products" id="products">
   <div class="head"><h2 class="disp">{{ t.products.title }}</h2><p>{{ t.products.text }}</p></div>
-  <div class="pgd">{% for i in range(1, 41) %}<div><img src="img/deck/pf{{ '%02d'|format(i) }}.webp?v={{ ver }}" alt="" loading="lazy"></div>{% endfor %}</div>
+  <div class="pgd">{% for i in range(1, 41) %}<div><img src="img/deck/pf{{ '%02d'|format(i) }}.webp?v={{ ver }}" alt="AMESCOTES Portfolio {{ '%02d'|format(i) }}" loading="lazy"></div>{% endfor %}</div>
 </section>
 
 <section class="caps" id="caps">
@@ -151,21 +151,20 @@
 <section class="journal" id="journal">
   <h2 class="disp">{{ t.journal.title|safe }}</h2>
   {% set j = site.journal %}{% set p = t.journal.posts %}
-  <a class="big" href="journal/{{ j[0].slug }}.html"><img src="{{ j[0].image }}" alt="" loading="lazy"><div><span class="tag mono">{{ p[0].tag }}</span> <span class="mono" style="opacity:.55">· {{ j[0].date }}</span><h4>{{ p[0].title }}</h4></div></a>
-  <div class="list">{% for i in range(1, j|length) %}<a href="journal/{{ j[i].slug }}.html"><div><span class="tag mono">{{ p[i].tag }}</span><h4>{{ p[i].title }}</h4><span class="mono" style="opacity:.55">{{ j[i].date }}</span></div><img src="{{ j[i].image }}" alt="" loading="lazy"></a>{% endfor %}</div>
+  <a class="big" href="journal/{{ j[0].slug }}.html"><img src="{{ j[0].image }}" alt="{{ p[0].title }}" loading="lazy"><div><span class="tag mono">{{ p[0].tag }}</span> <span class="mono" style="opacity:.55">· {{ j[0].date }}</span><h4>{{ p[0].title }}</h4></div></a>
+  <div class="list">{% for i in range(1, j|length) %}<a href="journal/{{ j[i].slug }}.html"><div><span class="tag mono">{{ p[i].tag }}</span><h4>{{ p[i].title }}</h4><span class="mono" style="opacity:.55">{{ j[i].date }}</span></div><img src="{{ j[i].image }}" alt="{{ p[i].title }}" loading="lazy"></a>{% endfor %}</div>
 </section>
 
 <section class="gallery" id="gallery">
   <div class="ghead"><h2 class="disp">{{ t.gallery.title }}</h2><div><p>{{ t.gallery.sub }}</p>
     <div class="gpills mono" id="gf"><button type="button" class="on" data-t="all">{{ t.gallery.all }}</button><button type="button" data-t="photo">{{ t.gallery.photos }} · {{ photos }}</button><button type="button" data-t="video">{{ t.gallery.films }} · {{ videos }}</button></div></div></div>
   <div class="ggrid" id="gg">
-  {% for it in gallery %}{% if it.type == 'photo' %}<figure class="it" data-t="photo" data-i="{{ loop.index0 }}"><img src="gallery/{{ it.id }}_s.jpg" width="{{ it.w }}" height="{{ it.h_px }}" alt="" loading="lazy" decoding="async"></figure>
-  {% else %}<figure class="it" data-t="video" data-i="{{ loop.index0 }}"><span class="mono">Film</span><video muted loop playsinline preload="none" poster="gallery/{{ it.id }}_s.jpg" data-src="gallery/{{ it.id }}.mp4" width="{{ it.w }}" height="{{ it.h_px }}"></video></figure>
+  {% for it in gallery %}{% if it.type == 'photo' %}<figure class="it" data-t="photo" data-i="{{ loop.index0 }}" role="button" tabindex="0"><img src="gallery/{{ it.id }}_s.jpg" width="{{ it.w }}" height="{{ it.h_px }}" alt="AMESCOTES Gallery {{ loop.index }}" loading="lazy" decoding="async"></figure>
+  {% else %}<figure class="it" data-t="video" data-i="{{ loop.index0 }}" role="button" tabindex="0" aria-label="AMESCOTES Film {{ loop.index }}"><span class="mono">Film</span><video muted loop playsinline preload="none" poster="gallery/{{ it.id }}_s.jpg" data-src="gallery/{{ it.id }}.mp4" width="{{ it.w }}" height="{{ it.h_px }}"></video></figure>
   {% endif %}{% endfor %}
   </div>
-  <div class="gmore"><button id="gmore" class="mono">View more <i><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1v9M2 6.5 6 10.5 10 6.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></i></button><span class="mono" id="gcount"></span></div>
   <div class="gmore"><button type="button" id="gmore" class="mono">View more <i><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1v9M2 6.5 6 10.5 10 6.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></i></button><span class="mono" id="gcount"></span></div>
-  <div id="lb"><button type="button" class="x" aria-label="close">✕</button><button type="button" class="pv" aria-label="prev">←</button><button type="button" class="nx" aria-label="next">→</button><div id="lbm"></div><div class="n mono" id="lbn"></div></div>
+  <div id="lb" role="dialog" aria-modal="true" aria-label="Media viewer"><button type="button" class="x" aria-label="close">✕</button><button type="button" class="pv" aria-label="prev">←</button><button type="button" class="nx" aria-label="next">→</button><div id="lbm"></div><div class="n mono" id="lbn"></div></div>
 </section>
 
 <section class="contact" id="contact">

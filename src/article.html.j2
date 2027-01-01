@@ -102,7 +102,7 @@
   <div class="top"><div><div class="crumb mono"><a href="./#journal">← Journal</a><span class="tag">{{ head.tag }}</span><span style="opacity:.55">{{ meta.date }}</span></div>
     <h1>{{ head.title }}</h1></div>
   </div>
-  <div class="lead"><img src="{{ meta.image }}" alt=""></div>
+  <div class="lead"><img src="{{ meta.image }}" alt="{{ head.title }}"></div>
   {% for b in post.blocks %}
     {% if b.t == 'p' %}<div class="col">
       {% for line in b.v %}{% if line %}

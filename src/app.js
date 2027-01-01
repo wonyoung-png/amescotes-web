@@ -126,13 +126,27 @@ const submitBtn=form.querySelector('button[type=submit]'),submitDefault=submitBt
 addEventListener('pageshow',()=>{form.querySelectorAll('[data-tmp]').forEach(el=>el.remove());for(const el of form.elements)el.disabled=false;if(!new URLSearchParams(location.search).has('sent'))submitBtn.textContent=submitDefault});
 form.addEventListener('submit',async e=>{e.preventDefault();const btn=submitBtn,fd=new FormData(form),att=fd.get('attachment');
   if(att&&att.size>5e6){alert(C.contact.attach_limit);return}if(att&&!att.size)fd.delete('attachment');
-  // email shows fields under the page's own labels, so a Korean page sends Korean names and en/ja pages their own
+  const siteVal=form.querySelector('.seg .on').textContent;
+  btn.disabled=true;btn.textContent=C.contact.sending;
+  // Primary path: own Cloudflare Worker (D1 permanent backup, honeypot, rate-limit, in-page attachment)
+  if(C.contact_api){
+    try{
+      const wfd=new FormData();
+      for(const[k,v]of fd)wfd.append(k==='_honey'?'_gotcha':k,v);
+      wfd.set('site',siteVal);wfd.set('lang',document.documentElement.lang||'ko');
+      const wr=await fetch(C.contact_api,{method:'POST',headers:{Accept:'application/json'},body:wfd});
+      if(wr.status===429){btn.disabled=false;btn.textContent=C.contact.rate_limited;return}
+      if(wr.status===413){btn.disabled=false;btn.textContent=submitDefault;alert(C.contact.attach_limit);return}
+      const wj=await wr.json().catch(()=>({}));
+      if(wr.ok&&wj.ok&&wj.delivered){window.gtag?.('event','generate_lead',{form_type:fd.get('type')||''});btn.textContent=C.contact.sent;form.reset();return}
+    }catch(_){}
+  }
+  // Safety fallback: direct FormSubmit if worker relay could not deliver email
   const lab=el=>el.closest('label').firstChild.textContent.trim(),out=new FormData();
   for(const[k,v]of fd)out.append(k==='attachment'||k[0]==='_'?k:lab(form.elements[k]),v);
-  out.set(lab(form.querySelector('.seg')),form.querySelector('.seg .on').textContent);
+  out.set(lab(form.querySelector('.seg')),siteVal);
   out.set('_subject',`[${{ko:'홈페이지 문의',en:'Website Inquiry',ja:'お問い合わせ'}[document.documentElement.lang]}] ${fd.get('company')}`);
   out.set('_replyto',fd.get('email'));out.set('_template','table');out.set('_captcha','false');out.set('_cc','info@amescotes.co.kr');
-  btn.disabled=true;btn.textContent=C.contact.sending;
   // FormSubmit's ajax endpoint drops files, so a form with an image goes as a normal post and comes back with ?sent=1
   if(att&&att.size){out.set('_next',location.origin+location.pathname+'?sent=1#contact');
     for(const el of form.elements)if(el.name&&el.name!=='attachment')el.disabled=true;
@@ -156,19 +170,23 @@ $$('#gf button').forEach(b=>b.onclick=()=>{$$('#gf button').forEach(x=>x.classLi
 gpaint();
 const lb=$('#lb'),lbm=$('#lbm');let cur=-1;
 document.body.appendChild(lb);
+let lastFocus=null;
+const lbBtns=[...lb.querySelectorAll('button')];
+function lbOpen(){if(!lb.classList.contains('on')){lastFocus=document.activeElement;lb.classList.add('on');lenis.stop();lb.querySelector('.x').focus()}}
 const gvis=()=>gItems.filter(it=>!it.classList.contains('hide')).map(it=>+it.dataset.i);  // lightbox browses the whole filtered set, not just the revealed batch
-function gshow(i){cur=i;const g=G[i];lbm.innerHTML=g.type==='photo'?`<img src="gallery/${g.id}.jpg" alt="">`:`<video src="gallery/${g.id}.mp4" autoplay muted loop playsinline controls></video>`;
-  const v=gvis();$('#lbn').textContent=(v.indexOf(i)+1)+' / '+v.length;lb.classList.add('on');lenis.stop()}
+function gshow(i){cur=i;const g=G[i];lbm.innerHTML=g.type==='photo'?`<img src="gallery/${g.id}.jpg" alt="AMESCOTES Gallery ${i+1}">`:`<video src="gallery/${g.id}.mp4" autoplay muted loop playsinline controls></video>`;
+  const v=gvis();$('#lbn').textContent=(v.indexOf(i)+1)+' / '+v.length;lbOpen()}
 // same lightbox for the factory photos under Global (ns = their src list while open)
 const nsImgs=$$('.net .ns img');let ns=null;
-function nshow(i){ns=nsImgs.map(m=>m.src);cur=i;lbm.innerHTML=`<img src="${ns[i]}" alt="">`;$('#lbn').textContent=(i+1)+' / '+ns.length;lb.classList.add('on');lenis.stop()}
-nsImgs.forEach((m,i)=>m.onclick=()=>nshow(i));
+function nshow(i){ns=nsImgs.map(m=>m.src);cur=i;lbm.innerHTML=`<img src="${ns[i]}" alt="AMESCOTES Factory ${i+1}">`;$('#lbn').textContent=(i+1)+' / '+ns.length;lbOpen()}
+nsImgs.forEach((m,i)=>{m.onclick=()=>nshow(i);m.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();nshow(i)}}});
 function gstep(d){if(ns)return nshow((cur+d+ns.length)%ns.length);const v=gvis();gshow(v[(v.indexOf(cur)+d+v.length)%v.length])}
-function gclose(){lb.classList.remove('on');lbm.innerHTML='';ns=null;lenis.start()}
-gItems.forEach(it=>it.onclick=()=>gshow(+it.dataset.i));
+function gclose(){lb.classList.remove('on');lbm.innerHTML='';ns=null;lenis.start();lastFocus?.focus?.();lastFocus=null}
+gItems.forEach(it=>{it.onclick=()=>gshow(+it.dataset.i);it.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();gshow(+it.dataset.i)}}});
 lb.querySelector('.x').onclick=gclose;lb.querySelector('.pv').onclick=()=>gstep(-1);lb.querySelector('.nx').onclick=()=>gstep(1);
 lb.onclick=e=>{if(e.target===lb||e.target===lbm)gclose()};
-addEventListener('keydown',e=>{if(!lb.classList.contains('on'))return;if(e.key==='Escape')gclose();if(e.key==='ArrowRight')gstep(1);if(e.key==='ArrowLeft')gstep(-1)});
+addEventListener('keydown',e=>{if(!lb.classList.contains('on'))return;if(e.key==='Escape')gclose();if(e.key==='ArrowRight')gstep(1);if(e.key==='ArrowLeft')gstep(-1);
+  if(e.key==='Tab'){const idx=lbBtns.indexOf(document.activeElement);e.preventDefault();lbBtns[(idx+(e.shiftKey?-1:1)+lbBtns.length)%lbBtns.length].focus()}});
 let gsx=0;lb.addEventListener('touchstart',e=>gsx=e.touches[0].clientX,{passive:true});lb.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-gsx;if(Math.abs(dx)>50)gstep(dx<0?1:-1)});
 
 // client rows: auto drift (row 1 → left, row 2 → right); dragging or swiping moves both rows with the finger
